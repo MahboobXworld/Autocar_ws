@@ -1,99 +1,82 @@
-# AutoCar_M.0
-````markdown
-# Autocar ROS Package
+# Autocar Beginner Package
 
-Author: Mahboob Alam  
-Date: 2025-10-05  
-License: MIT  
+`autocar_begineer_pkg` is a ROS package for a custom four-wheel robot model, RViz visualization, and a Python-based motor controller.
 
-## Overview
+## Project Overview
 
-This ROS package (`my_package`) provides a **fully custom 4-wheel robot setup** with:
+This package includes:
 
-- Custom **wheel control** using `ros_control` transmissions (all 4 wheels individually powered)
-- URDF/Xacro model of the robot (`urdf/car.xacro`)
-- Visualization in RViz (`rviz/full_stack.rviz`)
-- 2D map support for localization (`mapping/map/map01.pgm` & `.yaml`)
-- No Gazebo simulation required  
+- `urdf/car.xacro` — robot description for a four-wheel autocar
+- `launch/display.launch` — launch file for RViz, map server, and wheel controller
+- `rviz/full_stack.rviz` — RViz visualization configuration
+- `mapping/map/map01.pgm` and `mapping/map/map01.yaml` — sample 2D map
+- `control/controller.py` — Python wheel controller and odometry TF broadcaster
 
-The robot uses **individual wheel transmissions**, giving full control over all wheels via custom Python controllers.  
+## Requirements
 
----
+- ROS 1 (Noetic or compatible distribution)
+- `catkin` build tool
+- ROS packages:
+  - `rospy`
+  - `std_msgs`
+  - `sensor_msgs`
+  - `geometry_msgs`
+  - `tf`
+  - `tf2_ros`
+  - `robot_state_publisher`
+  - `joint_state_publisher`
+  - `rviz`
+  - `map_server`
+  - `xacro`
 
-## Features
+## Build Instructions
 
-- **Custom Wheel Controller**:  
-  The `controller.py` node allows individual wheel velocity control through ROS topics.  
-- **URDF/Xacro Model**:  
-  Fully defined robot with chassis, 4 wheels, LiDAR, IMU, GPS, and camera.  
-- **RViz Visualization**:  
-  Launch RViz to view the robot, sensors, and map.  
-- **Map Support**:  
-  Includes a sample 2D map (`map01.pgm` + `.yaml`) for localization and navigation.  
-- **ROS Control**:  
-  Wheels use `transmission_interface/SimpleTransmission` for precise velocity control.  
+1. Place this package inside your `src/` directory of a Catkin workspace.
+2. Build the workspace:
 
----
-
-## Dependencies
-
-- ROS Noetic
-- `robot_state_publisher`
-- `joint_state_publisher`
-- `rviz`
-- `map_server`
-- `tf2_ros`
-
----
-
-## Launch Instructions
-
-1. Build your workspace:
 ```bash
-cd ~/autocar_ws
+cd ~/catkin_ws
 catkin_make
 source devel/setup.bash
-````
-
-2. Launch the full stack:
-
-```bash
-roslaunch my_package display.launch
 ```
 
-### What this launch file does:
+3. Launch the package:
 
-1. Loads the **robot URDF** via Xacro.
-2. Starts the **Robot State Publisher** to broadcast TF frames.
-3. Starts **Joint State Publisher**.
-4. Launches **RViz** for visualization.
-5. Runs your **custom wheel controller** (`controller.py`).
-6. Starts the **Map Server** with your 2D map for localization.
-7. Publishes a **static transform** from `map` to `odom` frame.
+```bash
+roslaunch autocar_begineer_pkg display.launch
+```
 
----
+## Usage
+
+The launch file starts:
+
+- the robot URDF using Xacro
+- `robot_state_publisher`
+- `joint_state_publisher`
+- RViz visualization
+- `control/controller.py`
+- `map_server` with the sample 2D map
+- a static transform from `map` to `odom`
+
+To control the robot, publish a `geometry_msgs/Twist` message to `/cmd_vel`:
+
+```bash
+rostopic pub /cmd_vel geometry_msgs/Twist '{linear: {x: 0.2, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.2}}' -r 10
+```
 
 ## Topics
 
-* `/front_left_wheel_cmd` : `std_msgs/Float64` — velocity command for front-left wheel
-* `/front_right_wheel_cmd` : `std_msgs/Float64` — velocity command for front-right wheel
-* `/rear_left_wheel_cmd` : `std_msgs/Float64` — velocity command for rear-left wheel
-* `/rear_right_wheel_cmd` : `std_msgs/Float64` — velocity command for rear-right wheel
-* `/joint_states` : `sensor_msgs/JointState` — robot joint states for visualization
-* `/lidar_points` : `sensor_msgs/PointCloud2` — simulated 3D LiDAR points
-
----
+- `/cmd_vel` (`geometry_msgs/Twist`) — velocity commands for the wheel controller
+- `/joint_states` (`sensor_msgs/JointState`) — wheel joint positions and velocities
 
 ## Notes
 
-* This package **does not use Gazebo**. All control is handled via Python nodes and `ros_control` transmissions.
-* The robot can be used for **custom simulations**, localization, and sensor visualization.
-* Modify `controller.py` to integrate with your path planning or autonomous algorithms.
-
----
+- This package is designed for visualization and robot control in ROS, not Gazebo simulation.
+- The controller node publishes wheel joint states and the `odom -> base_link` transform.
+- Customize `control/controller.py` to integrate your own autonomous drive logic.
 
 ## License
 
-MIT License © 2025 Mahboob Alam
+This project is licensed under the MIT License. See `LICENSE` for details.
 
 ```

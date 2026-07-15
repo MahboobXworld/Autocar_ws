@@ -1,7 +1,7 @@
 <launch>
   <!-- Robot urdf launcher -->
   <param name="robot_description"
-         command="$(find xacro)/xacro '$(find my_package)/urdf/car.xacro'" />
+         command="$(find xacro)/xacro '$(find autocar_begineer_pkg)/urdf/car.xacro'" />
 
   <!-- Robot state publisher -->
   <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
@@ -11,13 +11,13 @@
   
   <!-- RViz for visualization -->
   <node name="rviz" pkg="rviz" type="rviz"
-        args="-d $(find my_package)/rviz/full_stack.rviz" output="screen"/>
+        args="-d $(find autocar_begineer_pkg)/rviz/full_stack.rviz" output="screen"/>
   
   <!-- Run your custom wheel controller -->
-  <node pkg="my_package" type="controller.py" name="controller" output="screen" />
+  <node pkg="autocar_begineer_pkg" type="controller.py" name="controller" output="screen" />
   
   <!-- Map launcher -->
-  <node name="map_server" pkg="map_server" type="map_server" output="screen" args="$(find my_package)/mapping/map/map01.yaml">
+  <node name="map_server" pkg="map_server" type="map_server" output="screen" args="$(find autocar_begineer_pkg)/mapping/map/map01.yaml">
     <param name="frame_id" value="map" />
   </node>
 
